@@ -1,7 +1,12 @@
 # Thisha Links
 
-Thisha Smith’s personal link hub — author, storytelling and technology.
+Thisha Smith’s personal link hub — author, storyteller and technology professional.
 
-Production domain: https://links.thisha.net/
+Website: [https://links.thisha.net/](https://links.thisha.net/)
 
-Static site. Deploy the root directory via Vercel (Other framework) without a build step. `index.html` contains the app; `share-preview.jpg` is the social preview image. Analytics runs only on the production host, with opt-out controls.
+## Deployment
+
+- GitHub Pages: deploy from `main`, folder `/ (root)`.
+- Custom domain: `links.thisha.net` (see `CNAME`).
+- `index.html` contains the static site; `share-preview.jpg` is the social preview image.
+- Analytics runs only on the production hostname with opt-out controls.
