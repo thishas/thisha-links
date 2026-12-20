@@ -1,0 +1,9 @@
+# Public Thisha Links content is available to link preview crawlers.
+User-agent: facebookexternalhit
+Allow: /
+
+User-agent: Facebot
+Allow: /
+
+User-agent: *
+Allow: /
