@@ -8,5 +8,5 @@ Website: [https://links.thisha.net/](https://links.thisha.net/)
 
 - GitHub Pages: deploy from `main`, folder `/ (root)`.
 - Custom domain: `links.thisha.net` (see `CNAME`).
-- `index.html` contains the static site; `share-preview.jpg` is the social preview image.
-- Analytics runs only on the production hostname with opt-out controls.
+- `index.html` contains the static site; `ts-phoenix-share.jpg` and `ts-phoenix-social.jpg` are the branded social preview images.
+- Analytics runs only on the HTTPS production hostname after the visitor allows it. The first-visit notice is non-blocking, and privacy preferences are also available in the footer.
