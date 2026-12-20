@@ -26,7 +26,7 @@
 <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">
 <link rel="image_src" href="https://links.thisha.net/thisha-social-card-v3.jpg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap">
-<!-- GA4 runs only on the HTTPS production host after permission. Local previews never load analytics. -->
+<!-- GA4 runs on the HTTPS production host unless opted out; regional consent defaults limit cookie use. Local previews never load analytics. -->
 <style>
 :root{color-scheme:dark;--bg:#100e19;--ink:#f8f3ff;--muted:#b5adbe;--panel:#1c1826;--outline:#393144;--accent:#d5b5fc;--pink:#e4a3d9;--highlight:#302042;--shadow:0 18px 55px #09071175;--font:"DM Sans",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 html[data-theme="light"]{color-scheme:light;--bg:#f4eff9;--ink:#21192d;--muted:#655a72;--panel:#fff;--outline:#ded4e7;--accent:#6c3899;--pink:#9b3c80;--highlight:#f1e4fb;--shadow:0 16px 45px #57357816}
@@ -234,7 +234,7 @@ html[data-theme="light"] .spark{box-shadow:0 0 5px 1px var(--c),0 0 12px var(--c
 <a class="profile-action tracked" id="contact" data-name="Newsletter Signup" href="mailto:erasureproject933@gmail.com?subject=Subscribe%20to%20Newsletter" title="Opens your email app to request newsletter updates" aria-label="Newsletter signup – request updates by email">Newsletter signup</a>
 </div>
 </section>
-<aside class="consent-notice" id="consent-notice" aria-label="Optional analytics" hidden><p><strong>Optional analytics.</strong> Help me understand visits and link clicks. Your choice is saved on this device.</p><div class="consent-actions"><button type="button" id="consent-allow">Allow analytics</button><button type="button" id="consent-decline">Opt out</button></div></aside>
+<aside class="consent-notice" id="consent-notice" aria-label="Website analytics" hidden><p><strong>Website analytics.</strong> Analytics helps me understand visits and link clicks. You can opt out at any time.</p><div class="consent-actions"><button type="button" id="consent-decline">Opt out</button></div></aside>
 <section class="section" aria-labelledby="creative-title">
 <div class="section-head"><h2 id="creative-title">Explore my worlds</h2></div>
 <a class="feature destination author-showcase" href="https://thisha.net/author/" target="_blank" rel="noopener noreferrer" data-name="Meet Me as an Author">
@@ -286,7 +286,7 @@ html[data-theme="light"] .spark{box-shadow:0 0 5px 1px var(--c),0 0 12px var(--c
 </dialog>
 <dialog class="profile-dialog" id="analytics-dialog" aria-labelledby="analytics-title">
 <div class="dialog-head"><h2 id="analytics-title">Cookies &amp; privacy</h2><button type="button" class="dialog-close" data-close="analytics-dialog" aria-label="Close">×</button></div>
-<p class="dialog-copy">This page does not use cookies for its basic features. Your theme and analytics choice are stored locally in your browser, not in cookies. If you allow Google Analytics, it may use cookies to measure visits and link clicks. Analytics is off until you choose to allow it. You can opt out or change your choice at any time. Linked websites have their own privacy practices.</p><p class="dialog-note" id="preview-privacy" hidden>Preview mode: your choice can be tested here, but no analytics will run or set cookies.</p><p class="dialog-note" id="privacy-status" role="status"></p>
+<p class="dialog-copy">This page does not use cookies for its basic features. Your theme and analytics choice are stored locally in your browser, not in cookies. Google Analytics runs by default to measure visits and link clicks. Analytics cookies are enabled by default for U.S. traffic; elsewhere, Google may receive cookieless measurements unless you expressly enable analytics. Advertising personalization is disabled. You can opt out or change your choice at any time. Linked websites have their own privacy practices.</p><p class="dialog-note" id="preview-privacy" hidden>Preview mode: your choice can be tested here, but no analytics will run or set cookies.</p><p class="dialog-note" id="privacy-status" role="status"></p>
 <div class="analytics-options"><button class="profile-action" type="button" id="analytics-toggle">Opt out of analytics</button></div>
 </dialog>
 <script>
@@ -304,9 +304,9 @@ html[data-theme="light"] .spark{box-shadow:0 0 5px 1px var(--c),0 0 12px var(--c
  function savePref(value){sessionPref=value;try{localStorage.setItem(prefKey,value)}catch(e){}}
  function refreshPrivacy(){
   const choice=readPref();
-  document.getElementById('analytics-toggle').textContent=choice==='yes'?'Opt out of analytics':'Enable analytics';
+  document.getElementById('analytics-toggle').textContent=choice==='no'?'Enable analytics':'Opt out of analytics';
   document.getElementById('consent-notice').hidden=choice==='yes'||choice==='no';
-  document.getElementById('privacy-status').textContent=choice==='yes'?'Saved preference: analytics accepted.':choice==='no'?'Saved preference: analytics declined.':'No preference saved. Analytics is off until you allow it.';
+  document.getElementById('privacy-status').textContent=choice==='yes'?'Saved preference: analytics accepted.':choice==='no'?'Saved preference: analytics declined.':'Default: analytics on, subject to regional cookie settings. You can opt out below.';
  }
  function disableAnalytics(){
   analyticsEnabled=false;window['ga-disable-'+measurementId]=true;
@@ -330,7 +330,9 @@ html[data-theme="light"] .spark{box-shadow:0 0 5px 1px var(--c),0 0 12px var(--c
   analyticsLoaded=true;
   window.dataLayer=window.dataLayer||[];
   window.gtag=function(){window.dataLayer.push(arguments)};
-  window.gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+  const explicitAllow=readPref()==='yes';
+   window.gtag('consent','default',{analytics_storage:explicitAllow?'granted':'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+   if(!explicitAllow)window.gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',region:['US']});
   window.gtag('js',new Date());
   // Strip query and hash from reported page URLs; never pass contact details.
   window.gtag('config',measurementId,{page_location:location.origin+location.pathname,allow_google_signals:false,allow_ad_personalization_signals:false,cookie_domain:location.hostname,cookie_path:'/',send_page_view:true});
@@ -341,11 +343,10 @@ html[data-theme="light"] .spark{box-shadow:0 0 5px 1px var(--c),0 0 12px var(--c
  document.getElementById('privacy').addEventListener('click',()=>{refreshPrivacy();openDialog('analytics-dialog')});
  if(!production)document.getElementById('preview-privacy').hidden=false;
  refreshPrivacy();
- if(production){if(readPref()==='yes')enableAnalytics();else disableAnalytics();}
+ if(production){if(readPref()==='no')disableAnalytics();else enableAnalytics();}
  function chooseAnalytics(value){savePref(value);if(value==='yes')enableAnalytics();else disableAnalytics();refreshPrivacy();}
- document.getElementById('consent-allow').addEventListener('click',()=>chooseAnalytics('yes'));
  document.getElementById('consent-decline').addEventListener('click',()=>chooseAnalytics('no'));
- document.getElementById('analytics-toggle').addEventListener('click',()=>chooseAnalytics(readPref()==='yes'?'no':'yes'));
+ document.getElementById('analytics-toggle').addEventListener('click',()=>chooseAnalytics(readPref()==='no'?'yes':'no'));
 
  const publicUrl='https://links.thisha.net/';
  async function copyText(value){
